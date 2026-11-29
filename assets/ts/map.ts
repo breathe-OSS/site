@@ -298,7 +298,7 @@ function scrubMap(value: string) {
 
 (window as any).toggleMapPlayback = toggleMapPlayback;
 (window as any).scrubMap = scrubMap;
-let mapLayer: MapLayerName = 'all';
+let mapLayer: MapLayerName = 'sensors';
 let loadedZones: { zone: Zone; data: AQIData | null }[] = [];
 
 async function populateMapMarkers(allZones: Zone[]) {

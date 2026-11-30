@@ -115,7 +115,6 @@ function bindControls(opts: { settings: boolean; explore: boolean; details: bool
 
 function hydrateAll() {
   if (hydrated) return;
-  hydrated = true;
   const needSettings = !document.getElementById('view-settings');
   const needExplore = !document.getElementById('view-explore');
   const needDetails = !document.getElementById('view-details');
@@ -132,6 +131,7 @@ function hydrateAll() {
   if (!dashboardHasRendered && allZones.length > 0) {
     refreshDashboard();
   }
+  hydrated = true;
 }
 
 // init
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initHistory(handleShowView, () => allZones);
 
   ['pointerdown', 'keydown', 'focusin', 'click'].forEach((ev) =>
-    window.addEventListener(ev, hydrateAll, { once: true, passive: true })
+    window.addEventListener(ev, hydrateAll, { once: true })
   );
 
   allZones = await fetchZones();

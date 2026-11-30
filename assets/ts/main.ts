@@ -64,29 +64,81 @@ let pinnedZoneIds: string[] = JSON.parse(localStorage.getItem(STORAGE_KEY_PINS) 
 let isReordering = false;
 const PINS_MIGRATED = 'breathe_pins_migrated';
 
+let hydrated = false;
+
+function bindControls(opts: { settings: boolean; explore: boolean; details: boolean }) {
+  if (opts.settings) {
+    initMotion();
+    initMapOptions(() => stopMapPlayback());
+    initForecastToggle(() => refreshForecastCards());
+
+    initTheme((newTheme) => {
+      updateMapTiles(newTheme);
+      updateChartTheme();
+      repaintAqiColours();
+    });
+
+    initStandard(() => {
+      repaintAqiColours();
+    });
+
+    initRawMode(() => {
+      syncRawUrl();
+      repaintAqiColours();
+      syncHistoryRawMode();
+    });
+  }
+
+  if (opts.details) {
+    document.getElementById('detail-areas-list')?.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-place-id]');
+      if (!link || !isPlainClick(e)) {
+        return;
+      }
+      e.preventDefault();
+      openDetails(link.dataset.placeId!);
+    });
+
+    watchDetailScroll();
+  }
+
+  if (opts.explore) {
+    const searchInput = document.getElementById('zone-search') as HTMLInputElement | null;
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const target = e.target as HTMLInputElement;
+        refreshExploreList(target.value);
+      });
+    }
+  }
+}
+
+function hydrateAll() {
+  if (hydrated) return;
+  hydrated = true;
+  const needSettings = !document.getElementById('view-settings');
+  const needExplore = !document.getElementById('view-explore');
+  const needDetails = !document.getElementById('view-details');
+
+  document.querySelectorAll('template[data-view]').forEach((t) => {
+    const frag = (t as HTMLTemplateElement).content.cloneNode(true) as DocumentFragment;
+    frag.querySelectorAll('.view').forEach((v) => {
+      v.classList.remove('active-view', 'enter-forward', 'enter-back');
+    });
+    t.replaceWith(frag);
+  });
+
+  bindControls({ settings: needSettings, explore: needExplore, details: needDetails });
+  if (!dashboardHasRendered && allZones.length > 0) {
+    refreshDashboard();
+  }
+}
+
 // init
 document.addEventListener('DOMContentLoaded', async () => {
-  initMotion();
-  initMapOptions(() => stopMapPlayback());
-  initForecastToggle(() => refreshForecastCards());
+  bindControls({ settings: true, explore: true, details: true });
   initKeyboardActivation();
   initSheetDragging();
-
-  initTheme((newTheme) => {
-    updateMapTiles(newTheme);
-    updateChartTheme();
-    repaintAqiColours();
-  });
-
-  initStandard(() => {
-    repaintAqiColours();
-  });
-
-  initRawMode(() => {
-    syncRawUrl();
-    repaintAqiColours();
-    syncHistoryRawMode();
-  });
 
   initExplore({
     isPinned: (id) => pinnedZoneIds.includes(id),
@@ -94,14 +146,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     openPlace: (id) => openDetails(id),
   });
   initHistory(handleShowView, () => allZones);
-  document.getElementById('detail-areas-list')?.addEventListener('click', (e) => {
-    const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-place-id]');
-    if (!link || !isPlainClick(e)) {
-      return;
-    }
-    e.preventDefault();
-    openDetails(link.dataset.placeId!);
-  });
+
+  ['pointerdown', 'keydown', 'focusin', 'click'].forEach((ev) =>
+    window.addEventListener(ev, hydrateAll, { once: true, passive: true })
+  );
 
   allZones = await fetchZones();
   districtZones = await fetchDistrictAverages(allZones);
@@ -137,16 +185,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       openDetails(customEvent.detail.zoneId);
     }
   });
-
-  const searchInput = document.getElementById('zone-search') as HTMLInputElement;
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      const target = e.target as HTMLInputElement;
-      refreshExploreList(target.value);
-    });
-  }
-
-  watchDetailScroll();
 });
 
 function refreshForecastCards() {
@@ -707,6 +745,7 @@ function resetDetailReadings() {
 }
 
 async function openDetails(zoneId: string) {
+  if (!document.getElementById('view-details')) hydrateAll();
   currentZoneId = zoneId;
   if (lastDetailZoneId !== zoneId) {
     resetDetailReadings();
@@ -733,6 +772,7 @@ function membersOf(zone: Zone): Zone[] {
 }
 
 function openHistoryView() {
+  if (!document.getElementById('view-history')) hydrateAll();
   const zone = findZone(currentZoneId);
   if (!zone) return;
   openHistoryFor(zone);
@@ -783,6 +823,7 @@ const VIEW_DEPTH: { [name: string]: number } = {
 let currentViewDepth = 0;
 
 function handleShowView(viewName: string) {
+  if (!document.getElementById(`view-${viewName}`)) hydrateAll();
   document.querySelectorAll('.view').forEach((el) => {
     el.classList.remove('active-view', 'enter-forward', 'enter-back');
   });

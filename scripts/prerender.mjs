@@ -352,13 +352,26 @@ write(
   })
 );
 
+const MAP_INTRO =
+  'The live AQI map of Jammu & Kashmir and Ladakh shows every breatheOSS ground ' +
+  'sensor and satellite estimate in the region, each marker coloured by its ' +
+  'current air quality. AirGradient ground sensors report in real time across ' +
+  'Srinagar, Jammu, Leh, Kargil, Udhampur, Kathua, Poonch, Rajouri, Reasi, Samba, ' +
+  'Doda, Ramban, Ganderbal and Bandipora etc; areas without a ground sensor use CAMS ' +
+  'satellite modelling via Open-Meteo. Select any marker to see the place and open the map view, its ' +
+  'district and division, the primary pollutant and the 24-hour trend. Use the ' +
+  'playback slider to replay the last 24 hours and watch how pollution builds ' +
+  'overnight. Browse the same data as a list on the AQI by district page.';
+
 ['map', 'explore', 'settings'].forEach((view) => {
   const meta = viewMeta(view);
   const heading = meta.title.replace(/\s*\|\s*Breathe$/, '');
   const edit =
     view === 'settings'
       ? undefined
-      : (html) => injectHero(html, heading, meta.description, view === 'explore' ? index : '');
+      : view === 'map'
+        ? (html) => injectHero(html, heading, MAP_INTRO)
+        : (html) => injectHero(html, heading, meta.description, index);
   write(
     `${view}.html`,
     page(template, {

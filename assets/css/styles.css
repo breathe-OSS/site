@@ -5793,53 +5793,20 @@ input:checked + .slider {
 .panel-hero.sensor-down .panel-category {
   color: var(--on-surface-variant);
 }
-.status-box {
-  display: flex;
+.status-card {
   align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: var(--surface-container-high);
-  font-size: 13px;
-  line-height: 1.5;
+}
+.status-card-readings {
+  margin-top: 6px;
   color: var(--on-surface);
-}
-.status-box p {
-  margin: 0 0 4px;
-}
-.status-box-icon {
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--status-offline);
-  color: #fff;
-}
-.status-box.spike .status-box-icon {
-  background: var(--status-spike);
-}
-.status-box-icon svg {
-  width: 16px;
-  height: 16px;
-  fill: currentColor;
-}
-.status-box-title {
-  font-weight: 600;
   font-size: 14px;
-  margin-bottom: 2px;
-}
-.status-box-readings {
-  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  margin: 2px 0 4px;
+  font-variant-numeric: tabular-nums;
 }
-.status-box-satellite {
-  font-size: 12px;
+.status-card-note {
+  margin-top: 6px;
   color: var(--on-surface-variant);
+  font-size: 12px;
 }
 :root {
   --status-offline: #5f6368;

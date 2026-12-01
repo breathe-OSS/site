@@ -80,39 +80,37 @@ function spikeReason(data: AQIData): string {
   return `Rolling limit. PM2.5 rose ${Math.round(spike.jump ?? 0)} in an hour, over the ${spike.jump_limit} allowed.`;
 }
 
+function statusCard(state: SensorState, title: string, lines: string[]): string {
+  return `
+    <div class="cigarette-card advice-card status-card" style="--aqi-color: var(--status-${state});">
+      <div class="cigarette-icon advice-icon">${statusIconSvg(state)}</div>
+      <div class="cigarette-content">
+        <div class="cigarette-value">${title}</div>
+        ${lines.join('')}
+      </div>
+    </div>
+  `;
+}
+
 export function statusBoxHtml(data: AQIData, satelliteAqi: number, standardLabel: string): string {
   const detail = data.status_detail;
   if (!detail) {
     return '';
   }
-  const state = detail.state;
-  const satellite = `<div class="status-box-satellite">Satellite estimate for this spot ${satelliteAqi} ${standardLabel}</div>`;
+  const satellite = `<div class="status-card-note">Satellite estimate for this spot ${satelliteAqi} ${standardLabel}</div>`;
 
-  if (state === 'spike' && detail.spike) {
+  if (detail.state === 'spike' && detail.spike) {
     const spike = detail.spike;
     const pm10 = spike.pm10 !== null ? ` · PM<sub>10</sub> ${Math.round(spike.pm10)}` : '';
-    return `
-      <div class="status-box spike">
-        <div class="status-box-icon">${statusIconSvg(state)}</div>
-        <div class="status-box-body">
-          <div class="status-box-title">Spike protection triggered</div>
-          <p>Triggered by very high or unnatural readings. ${spikeReason(data)} Clears in ${clearsInText(spike.clears_at)}.</p>
-          <div class="status-box-readings">Held back PM<sub>2.5</sub> ${Math.round(spike.pm2_5)}${pm10} µg/m³</div>
-          <p>You can still view historical data.</p>
-          ${satellite}
-        </div>
-      </div>
-    `;
+    return statusCard('spike', 'Spike protection triggered', [
+      `<div class="cigarette-label">Triggered by very high or unnatural readings. ${spikeReason(data)} Clears in ${clearsInText(spike.clears_at)}. You can still view historical data.</div>`,
+      `<div class="status-card-readings">Held back PM<sub>2.5</sub> ${Math.round(spike.pm2_5)}${pm10} µg/m³</div>`,
+      satellite,
+    ]);
   }
 
-  return `
-    <div class="status-box offline">
-      <div class="status-box-icon">${statusIconSvg(state)}</div>
-      <div class="status-box-body">
-        <div class="status-box-title">Sensor offline</div>
-        <p>Last reported ${agoText(detail.last_seen)}. You can still view the historical data from when it was online.</p>
-        ${satellite}
-      </div>
-    </div>
-  `;
+  return statusCard('offline', 'Sensor offline', [
+    `<div class="cigarette-label">Last reported ${agoText(detail.last_seen)}. You can still view the historical data from when it was online.</div>`,
+    satellite,
+  ]);
 }

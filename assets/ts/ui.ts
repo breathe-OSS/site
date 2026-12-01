@@ -21,6 +21,7 @@ import {
   isDistrictAverage,
   isEstimate,
   isRawMode,
+  setRawMode,
   placeLine,
   rawApplies,
   rawExplainerHtml,
@@ -481,7 +482,17 @@ export function renderPlaceAbout(zone: Zone, members: Zone[]) {
   });
 }
 
+let satelliteView = false;
+let satelliteZoneId: string | null = null;
+let lastDetail: { zone: Zone; data: AQIData } | null = null;
+
 export function updateDetailView(zone: Zone, data: AQIData) {
+  if (zone.id !== satelliteZoneId) {
+    satelliteView = false;
+    satelliteZoneId = zone.id;
+  }
+  lastDetail = { zone, data };
+
   const titleHeader = document.getElementById('detail-title-header');
   if (titleHeader) titleHeader.innerText = placeHeading(zone);
 
@@ -536,7 +547,8 @@ export function updateDetailView(zone: Zone, data: AQIData) {
     markStale(mainCard, data.timestamp_unix);
   }
 
-  const state = sensorState(data);
+  const down = sensorState(data);
+  const state = down && !satelliteView ? down : null;
   if (mainCard) {
     mainCard.classList.toggle('sensor-down', !!state);
     if (state) {
@@ -592,8 +604,8 @@ export function updateDetailView(zone: Zone, data: AQIData) {
     chipEl.style.backgroundColor = state ? '' : colors.hex;
     chipEl.style.color = state ? '' : aqiTextColor(displayAqi, std);
     const label = std === 'us' ? 'US AQI' : 'NAQI';
-    if (state) {
-      chipEl.innerText = `Satellite ${displayAqi} ${label}`;
+    if (down && !state) {
+      chipEl.innerText = `Satellite ${label}`;
     } else {
       chipEl.innerText = rawApplies(data) ? `Raw ${label}` : label;
     }
@@ -607,11 +619,11 @@ export function updateDetailView(zone: Zone, data: AQIData) {
 
   if (trendEl) {
     updateTrendBadge(trendEl, displayAqi, data.timestamp_unix, data.history);
-    trendEl.classList.toggle('hidden', !!state);
+    trendEl.classList.toggle('hidden', !!down);
   }
 
   if (updatedEl) {
-    if (state) {
+    if (down) {
       updatedEl.innerText = statusShortLine(data);
       updatedEl.classList.remove('stale-label');
     } else {
@@ -686,12 +698,40 @@ function renderRawControls(zone: Zone, data: AQIData) {
   const hasRaw = !!data.raw;
 
   if (switcher) {
+    const down = !!sensorState(data);
+    const satelliteOn = down && satelliteView;
     switcher.classList.toggle('hidden', estimate || isDistrictAverage(zone));
     switcher.querySelectorAll<HTMLButtonElement>('[data-raw-choice]').forEach((btn) => {
-      if (btn.dataset.rawChoice === 'raw') {
+      const wantsRaw = btn.dataset.rawChoice === 'raw';
+      if (wantsRaw) {
         btn.disabled = !hasRaw;
       }
+      btn.onclick = () => {
+        satelliteView = false;
+        setRawMode(wantsRaw);
+      };
+      if (satelliteOn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+      } else {
+        btn.classList.toggle('active', wantsRaw === isRawMode());
+        btn.setAttribute('aria-pressed', wantsRaw === isRawMode() ? 'true' : 'false');
+      }
     });
+    const satelliteBtn = switcher.querySelector<HTMLButtonElement>(
+      '[data-view-choice="satellite"]'
+    );
+    if (satelliteBtn) {
+      satelliteBtn.classList.toggle('hidden', !down);
+      satelliteBtn.classList.toggle('active', satelliteOn);
+      satelliteBtn.setAttribute('aria-pressed', satelliteOn ? 'true' : 'false');
+      satelliteBtn.onclick = () => {
+        satelliteView = true;
+        if (lastDetail) {
+          updateDetailView(lastDetail.zone, lastDetail.data);
+        }
+      };
+    }
   }
 
   if (banner) {
@@ -707,7 +747,7 @@ function renderRawControls(zone: Zone, data: AQIData) {
     let text = '';
     if (isRawMode() && isDistrictAverage(zone)) {
       text = 'Raw readings are switched on, but district averages only come calibrated.';
-    } else if (isRawMode() && !estimate && !hasRaw) {
+    } else if (isRawMode() && !estimate && !hasRaw && !sensorState(data)) {
       text =
         'Raw readings are switched on, but this sensor has no live reading to show raw, so these are the calibrated satellite numbers.';
     } else if (isRawMode() && estimate) {

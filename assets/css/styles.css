@@ -6009,3 +6009,9 @@ input:checked + .slider {
   margin: 0;
   text-align: right;
 }
+.toggle-group .btn-outlined:not(:first-child):has(+ .btn-outlined.hidden) {
+  border-radius: var(--shape-corner-small) var(--pill) var(--pill) var(--shape-corner-small);
+}
+.toggle-group .btn-outlined.active:has(+ .btn-outlined.hidden) {
+  border-radius: var(--pill);
+}

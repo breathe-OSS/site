@@ -5242,6 +5242,11 @@ input:checked + .slider {
   border-top-left-radius: var(--shape-corner-extra-large);
   border-top-right-radius: var(--shape-corner-extra-large);
 }
+#health-advice-container:empty ~ #cigarette-card-container .cigarette-card,
+#health-advice-container:empty ~ #cigarette-card-container:empty + #weather-card-container .cigarette-card {
+  border-top-left-radius: var(--shape-corner-extra-large);
+  border-top-right-radius: var(--shape-corner-extra-large);
+}
 #weather-card-container .cigarette-card {
   border-bottom-left-radius: var(--shape-corner-extra-large);
   border-bottom-right-radius: var(--shape-corner-extra-large);

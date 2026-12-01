@@ -1,3 +1,4 @@
+import { sensorState, SensorState, statusIconSvg, STATUS_EXPLAINERS } from './status.js';
 import { getZonesAQI, getZoneAQI } from './api.js';
 import { openZonePanel } from './panel.js';
 import {
@@ -58,6 +59,48 @@ export function initMap(allZones: Zone[]): void {
   updateMapTiles(getCurrentTheme());
   populateMapMarkers(allZones);
   renderMapLegend();
+  renderMapKey();
+}
+
+let openKey: keyof typeof STATUS_EXPLAINERS | null = null;
+
+function keyIcon(kind: keyof typeof STATUS_EXPLAINERS): string {
+  if (kind === 'live') {
+    return '<span class="map-key-dot live"></span>';
+  }
+  return `<span class="map-key-dot ${kind}">${statusIconSvg(kind)}</span>`;
+}
+
+function renderMapKey() {
+  const key = document.getElementById('map-key');
+  const note = document.getElementById('map-key-note');
+  if (!key || !note) {
+    return;
+  }
+  const kinds: (keyof typeof STATUS_EXPLAINERS)[] = ['live', 'offline', 'spike'];
+  key.innerHTML = kinds
+    .map(
+      (kind) => `
+        <button class="map-key-item${openKey === kind ? ' active' : ''}" data-key="${kind}" aria-expanded="${openKey === kind}">
+          ${keyIcon(kind)}<span>${kind === 'live' ? 'Live' : kind === 'offline' ? 'Offline' : 'Spike'}</span>
+        </button>`
+    )
+    .join('');
+  key.querySelectorAll<HTMLButtonElement>('[data-key]').forEach((button) => {
+    button.onclick = () => {
+      const kind = button.dataset.key as keyof typeof STATUS_EXPLAINERS;
+      openKey = openKey === kind ? null : kind;
+      renderMapKey();
+    };
+  });
+  if (openKey === null) {
+    note.classList.add('hidden');
+    note.innerHTML = '';
+    return;
+  }
+  const explainer = STATUS_EXPLAINERS[openKey];
+  note.innerHTML = `<div class="map-key-note-title">${keyIcon(openKey)}${explainer.title}</div><p>${explainer.body}</p>`;
+  note.classList.remove('hidden');
 }
 
 function renderMapLegend() {
@@ -176,6 +219,7 @@ interface MapBubble {
   isLive: boolean;
   // modelled zones get a dashed ring when they sit among real sensors
   isModelled: boolean;
+  state: SensorState | null;
   count: number;
   onClick: () => void;
 }
@@ -322,11 +366,14 @@ function collectBubbles(): MapBubble[] {
     if (!zone.lat || !zone.lon || !data) return;
     if (mapLayer === 'sensors' && isEstimate(zone)) return;
     const live = isLiveReading(zone, data);
+    const atNow = playbackIndex === null || playbackIndex >= playbackHours.length;
+    const state = atNow ? sensorState(data) : null;
     bubbles.push({
       latLng: L.latLng(zone.lat, zone.lon),
       aqi: atPlayback(data.history, zoneAqi(data)),
       isLive: live,
-      isModelled: !live,
+      isModelled: !live && !sensorState(data),
+      state,
       count: 1,
       onClick: () => openMapDetailSheet(zone.id, zone, data),
     });
@@ -370,10 +417,21 @@ function clusterBubbles(bubbles: MapBubble[], minDistance = 32): MapBubble[] {
       aqi: aqis.length > 0 ? Math.max(...aqis) : null,
       isLive: members.some((m) => m.isLive),
       isModelled: members.every((m) => m.isModelled),
+      state: clusterState(members),
       count: members.length,
       onClick: () => map.fitBounds(bounds, { padding: [80, 80], maxZoom: map.getMaxZoom() }),
     };
   });
+}
+
+function clusterState(members: MapBubble[]): SensorState | null {
+  if (members.some((m) => m.state === null)) {
+    return null;
+  }
+  if (members.every((m) => m.state === 'spike')) {
+    return 'spike';
+  }
+  return 'offline';
 }
 
 function renderMapMarkers() {
@@ -390,12 +448,15 @@ function renderMapMarkers() {
       const fill = bubble.aqi !== null ? getAQIColor(bubble.aqi, std).hex : '#9e9e9e';
       const text = bubble.aqi !== null ? aqiTextColor(bubble.aqi, std) : '#000';
       const size = bubble.count > 1 ? 28 : 24;
-      const liveBadge = bubble.isLive ? '<div class="live-badge"></div>' : '';
+      let liveBadge = bubble.isLive ? '<div class="live-badge"></div>' : '';
+      if (bubble.state) {
+        liveBadge = `<div class="map-status-badge ${bubble.state}">${statusIconSvg(bubble.state)}</div>`;
+      }
       const countBadge =
         bubble.count > 1 ? `<div class="map-count-badge">${bubble.count}</div>` : '';
       const markerHtml = `
             <div style="position: relative;">
-              <div class="map-bubble${bubble.isModelled ? ' modelled' : ''}" style="
+              <div class="map-bubble${bubble.isModelled ? ' modelled' : ''}${bubble.state ? ' down' : ''}" style="
                   background-color: ${fill};
                   width: ${size}px; height: ${size}px;
                   color: ${text};

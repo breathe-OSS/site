@@ -5747,3 +5747,210 @@ input:checked + .slider {
 .js-ready .place-hero {
   display: none;
 }
+
+.dashboard-card.sensor-down .dash-spark {
+  color: var(--outline);
+}
+.dash-status {
+  color: var(--on-surface-variant);
+}
+.aqi-badge-small.status-badge {
+  flex-direction: column;
+  gap: 2px;
+  background: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+.aqi-badge-small.status-badge svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.main-aqi-card.sensor-down .aqi-display-large {
+  color: var(--on-surface-variant) !important;
+  font-size: 64px;
+  letter-spacing: 1px;
+}
+.main-aqi-card.sensor-down .naqi-chip {
+  background: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+}
+@media (max-width: 767px) {
+  .main-aqi-card.sensor-down .aqi-display-large {
+    font-size: 48px;
+  }
+}
+.panel-hero.sensor-down {
+  --aqi-color: var(--outline);
+}
+.panel-hero.sensor-down .panel-aqi {
+  font-size: 36px;
+  letter-spacing: 1px;
+  color: var(--on-surface-variant);
+}
+.panel-hero.sensor-down .panel-category {
+  color: var(--on-surface-variant);
+}
+.status-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface-container-high);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--on-surface);
+}
+.status-box p {
+  margin: 0 0 4px;
+}
+.status-box-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--status-offline);
+  color: #fff;
+}
+.status-box.spike .status-box-icon {
+  background: var(--status-spike);
+}
+.status-box-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.status-box-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.status-box-readings {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  margin: 2px 0 4px;
+}
+.status-box-satellite {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+:root {
+  --status-offline: #5f6368;
+  --status-spike: #e8710a;
+}
+.map-bubble.down {
+  filter: brightness(0.6) saturate(0.55);
+}
+.map-status-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  border-radius: 7px;
+  background: var(--status-offline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.map-status-badge.spike {
+  background: var(--status-spike);
+}
+.map-status-badge svg {
+  width: 9px;
+  height: 9px;
+  fill: #fff;
+}
+.map-key {
+  align-self: flex-start;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 18px;
+  background: var(--surface-container);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 4px 8px 3px rgba(0, 0, 0, 0.15);
+}
+.map-key-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 7px;
+  border: none;
+  border-radius: 15px;
+  background: transparent;
+  color: var(--on-surface);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--motion-press) var(--motion-easing-standard);
+}
+.map-key-item:hover {
+  background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+}
+.map-key-item.active {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+.map-key-dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1.5px solid #fff;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--status-offline);
+}
+.map-key-dot.live {
+  background: var(--aqi-good);
+}
+.map-key-dot.spike {
+  background: var(--status-spike);
+}
+.map-key-dot svg {
+  width: 9px;
+  height: 9px;
+  fill: #fff;
+}
+.map-key-note {
+  align-self: flex-start;
+  max-width: 340px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 4px 8px 3px rgba(0, 0, 0, 0.15);
+}
+.map-key-note p {
+  margin: 4px 0 0;
+  color: var(--on-surface-variant);
+}
+.map-key-note-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.main-aqi-card.sensor-down .primary-pollutant-label,
+.main-aqi-card.sensor-down .primary-pollutant-value {
+  display: none;
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'breathe-cache-v15';
+const CACHE_NAME = 'breathe-cache-v16';
 
 const PRECACHE_ASSETS = [
   './',

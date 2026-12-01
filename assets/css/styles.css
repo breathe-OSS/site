@@ -5921,3 +5921,66 @@ input:checked + .slider {
 .main-aqi-card.sensor-down .primary-pollutant-value {
   display: none;
 }
+.main-aqi-card.sensor-down {
+  justify-content: space-between;
+  gap: 20px;
+}
+.hero-status {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  max-width: 560px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--on-surface-variant);
+}
+.hero-status p {
+  margin: 4px 0 0;
+}
+.hero-status-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--on-surface);
+  font-size: 16px;
+  font-weight: 600;
+}
+.hero-status-title svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.hero-status-readings {
+  margin-top: 6px;
+  color: var(--on-surface);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hero-status-mark {
+  position: absolute;
+  top: 50%;
+  right: 102px;
+  width: 72px;
+  height: 72px;
+  transform: translate(50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+}
+.hero-status-mark svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--on-surface);
+}
+@media (max-width: 767px) {
+  .hero-status-mark {
+    right: 60px;
+    width: 56px;
+    height: 56px;
+  }
+  .hero-status {
+    padding-right: 72px;
+    box-sizing: border-box;
+  }
+}

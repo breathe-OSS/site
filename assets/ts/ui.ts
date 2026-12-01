@@ -35,8 +35,8 @@ import {
   sensorState,
   statusWord,
   statusShortLine,
-  statusBoxHtml,
   statusIconSvg,
+  heroStatusHtml,
 } from './status.js';
 import { renderForecastCard } from './forecast.js';
 import type { Chart as ChartJS, ChartConfiguration } from 'chart.js';
@@ -544,8 +544,18 @@ export function updateDetailView(zone: Zone, data: AQIData) {
     }
   }
   const warningEl = document.getElementById('detail-warning');
+  const heroStatusEl = document.getElementById('detail-hero-status');
+  if (heroStatusEl) {
+    heroStatusEl.innerHTML = heroStatusHtml(data);
+    heroStatusEl.classList.toggle('hidden', !state);
+  }
+  const heroMarkEl = document.getElementById('detail-hero-mark');
+  if (heroMarkEl) {
+    heroMarkEl.innerHTML = state ? statusIconSvg(state) : '';
+    heroMarkEl.classList.toggle('hidden', !state);
+  }
   if (state && warningEl) {
-    warningEl.innerHTML = statusBoxHtml(data, displayAqi, std === 'us' ? 'US AQI' : 'NAQI');
+    warningEl.innerHTML = '';
   } else if (data.warning && warningEl) {
     warningEl.innerHTML = `
       <div class="detail-warning-box">
@@ -582,7 +592,11 @@ export function updateDetailView(zone: Zone, data: AQIData) {
     chipEl.style.backgroundColor = state ? '' : colors.hex;
     chipEl.style.color = state ? '' : aqiTextColor(displayAqi, std);
     const label = std === 'us' ? 'US AQI' : 'NAQI';
-    chipEl.innerText = rawApplies(data) ? `Raw ${label}` : label;
+    if (state) {
+      chipEl.innerText = `Satellite ${displayAqi} ${label}`;
+    } else {
+      chipEl.innerText = rawApplies(data) ? `Raw ${label}` : label;
+    }
     chipEl.setAttribute('role', 'button');
     chipEl.setAttribute('tabindex', '0');
     chipEl.setAttribute('title', 'Switch AQI standard');

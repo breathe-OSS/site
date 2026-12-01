@@ -80,6 +80,27 @@ function spikeReason(data: AQIData): string {
   return `Rolling limit. PM2.5 rose ${Math.round(spike.jump ?? 0)} in an hour, over the ${spike.jump_limit} allowed.`;
 }
 
+export function heroStatusHtml(data: AQIData): string {
+  const detail = data.status_detail;
+  if (!detail) {
+    return '';
+  }
+  if (detail.state === 'spike' && detail.spike) {
+    const spike = detail.spike;
+    const pm10 = spike.pm10 !== null ? ` · PM<sub>10</sub> ${Math.round(spike.pm10)}` : '';
+    return `
+      <div class="hero-status-title">${statusIconSvg('spike')}Spike protection triggered</div>
+      <p>Triggered by very high or unnatural readings. ${spikeReason(data)} Clears in ${clearsInText(spike.clears_at)}.</p>
+      <div class="hero-status-readings">Held back PM<sub>2.5</sub> ${Math.round(spike.pm2_5)}${pm10} µg/m³</div>
+      <p>You can still view historical data.</p>
+    `;
+  }
+  return `
+    <div class="hero-status-title">${statusIconSvg('offline')}Sensor offline</div>
+    <p>Last reported ${agoText(detail.last_seen)}. You can still view the historical data from when it was online.</p>
+  `;
+}
+
 function statusCard(state: SensorState, title: string, lines: string[]): string {
   return `
     <div class="cigarette-card advice-card status-card" style="--aqi-color: var(--status-${state});">

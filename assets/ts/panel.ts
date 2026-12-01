@@ -1,5 +1,11 @@
 import { fetchHistoricalData } from './api.js';
-import { sensorState, statusWord, statusShortLine, statusBoxHtml } from './status.js';
+import {
+  sensorState,
+  statusWord,
+  statusShortLine,
+  statusIconSvg,
+  heroStatusHtml,
+} from './status.js';
 import { renderForecastCard } from './forecast.js';
 import { STORAGE_KEY_PINS } from './config.js';
 import { Zone, AQIData, AQIHistory } from './types.js';
@@ -118,7 +124,10 @@ function headerHtml(zone: Zone, data: AQIData, pinned: boolean): string {
     source = 'Satellite estimate, no sensor here yet';
   } else if (sensorState(data) === 'spike') {
     source = 'Held back by spike protection';
-  } else if (sensorState(data) === 'offline' || (data.source && data.source.startsWith('openmeteo'))) {
+  } else if (
+    sensorState(data) === 'offline' ||
+    (data.source && data.source.startsWith('openmeteo'))
+  ) {
     source = 'Sensor offline';
   } else if (rawApplies(data)) {
     source += ' · raw readings';
@@ -156,17 +165,16 @@ function heroHtml(data: AQIData): string {
   if (state) {
     return `
       <div class="panel-hero sensor-down">
-        <div class="panel-hero-top">
+        <div class="panel-hero-mark" aria-hidden="true">${statusIconSvg(state)}</div>
+        <div class="hero-status">${heroStatusHtml(data)}</div>
+        <div class="panel-down-bottom">
           <div>
-            <div class="panel-category">No live reading</div>
-            <div class="panel-updated">${statusShortLine(data)}</div>
-          </div>
-          <div class="panel-aqi-block">
             <div class="panel-aqi">${statusWord(state)}</div>
+            <div class="panel-aqi-chip">Satellite ${aqi} ${std === 'us' ? 'US AQI' : 'NAQI'}</div>
           </div>
+          <div class="panel-updated">${statusShortLine(data)}</div>
         </div>
       </div>
-      ${statusBoxHtml(data, aqi, std === 'us' ? 'US AQI' : 'NAQI')}
     `;
   }
   return `
@@ -352,7 +360,8 @@ async function renderPanelGrid(zoneId: string) {
   if (!target) {
     return;
   }
-  const fetched: { ts: number; [key: string]: number | null }[] = result && result.data ? result.data : [];
+  const fetched: { ts: number; [key: string]: number | null }[] =
+    result && result.data ? result.data : [];
   const points = fetched
     .map((p) => ({
       ts: p.ts,
@@ -398,7 +407,8 @@ async function renderPanelChart() {
       return;
     }
     const key = rawApplies(data) ? 'pm2_5_raw' : 'pm2_5';
-    const fetched: { ts: number; [k: string]: number | null }[] = result && result.data ? result.data : [];
+    const fetched: { ts: number; [k: string]: number | null }[] =
+      result && result.data ? result.data : [];
     const points = fetched.map((p) => ({ ts: p.ts, pm2_5: p[key] ?? null }));
     const valid = points.filter((p) => p.pm2_5 !== null && p.pm2_5 !== undefined);
     labels = valid.map((p) =>
@@ -583,7 +593,9 @@ async function sharePanelZone() {
   }
   const url = `https://breatheoss.app/zone/${encodeURIComponent(panelZone.id)}`;
   const title = `${panelZone.name} air quality | Breathe`;
-  const nav = navigator as Navigator & { share?: (data: { title: string; url: string }) => Promise<void> };
+  const nav = navigator as Navigator & {
+    share?: (data: { title: string; url: string }) => Promise<void>;
+  };
   if (nav.share) {
     try {
       await nav.share({ title, url });

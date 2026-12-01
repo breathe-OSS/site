@@ -5793,21 +5793,6 @@ input:checked + .slider {
 .panel-hero.sensor-down .panel-category {
   color: var(--on-surface-variant);
 }
-.status-card {
-  align-items: flex-start;
-}
-.status-card-readings {
-  margin-top: 6px;
-  color: var(--on-surface);
-  font-size: 14px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.status-card-note {
-  margin-top: 6px;
-  color: var(--on-surface-variant);
-  font-size: 12px;
-}
 :root {
   --status-offline: #5f6368;
   --status-spike: #e8710a;
@@ -5983,4 +5968,39 @@ input:checked + .slider {
     padding-right: 72px;
     box-sizing: border-box;
   }
+}
+.panel-hero.sensor-down .hero-status {
+  padding-right: 56px;
+  box-sizing: border-box;
+}
+.panel-hero-mark {
+  position: absolute !important;
+  top: 14px;
+  right: 14px;
+  width: 52px;
+  height: 52px;
+  opacity: 0.3;
+  pointer-events: none;
+}
+.panel-hero-mark svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--on-surface);
+}
+.panel-down-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.panel-down-bottom .panel-aqi-chip {
+  display: inline-block;
+  margin-top: 8px;
+  background: var(--surface-container-highest);
+  color: var(--on-surface-variant);
+}
+.panel-down-bottom .panel-updated {
+  margin: 0;
+  text-align: right;
 }

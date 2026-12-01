@@ -100,38 +100,3 @@ export function heroStatusHtml(data: AQIData): string {
     <p>Last reported ${agoText(detail.last_seen)}. You can still view the historical data from when it was online.</p>
   `;
 }
-
-function statusCard(state: SensorState, title: string, lines: string[]): string {
-  return `
-    <div class="cigarette-card advice-card status-card" style="--aqi-color: var(--status-${state});">
-      <div class="cigarette-icon advice-icon">${statusIconSvg(state)}</div>
-      <div class="cigarette-content">
-        <div class="cigarette-value">${title}</div>
-        ${lines.join('')}
-      </div>
-    </div>
-  `;
-}
-
-export function statusBoxHtml(data: AQIData, satelliteAqi: number, standardLabel: string): string {
-  const detail = data.status_detail;
-  if (!detail) {
-    return '';
-  }
-  const satellite = `<div class="status-card-note">Satellite estimate for this spot ${satelliteAqi} ${standardLabel}</div>`;
-
-  if (detail.state === 'spike' && detail.spike) {
-    const spike = detail.spike;
-    const pm10 = spike.pm10 !== null ? ` · PM<sub>10</sub> ${Math.round(spike.pm10)}` : '';
-    return statusCard('spike', 'Spike protection triggered', [
-      `<div class="cigarette-label">Triggered by very high or unnatural readings. ${spikeReason(data)} Clears in ${clearsInText(spike.clears_at)}. You can still view historical data.</div>`,
-      `<div class="status-card-readings">Held back PM<sub>2.5</sub> ${Math.round(spike.pm2_5)}${pm10} µg/m³</div>`,
-      satellite,
-    ]);
-  }
-
-  return statusCard('offline', 'Sensor offline', [
-    `<div class="cigarette-label">Last reported ${agoText(detail.last_seen)}. You can still view the historical data from when it was online.</div>`,
-    satellite,
-  ]);
-}

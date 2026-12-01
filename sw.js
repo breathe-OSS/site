@@ -1,4 +1,4 @@
-const CACHE_NAME = 'breathe-cache-v14';
+const CACHE_NAME = 'breathe-cache-v15';
 
 const PRECACHE_ASSETS = [
   './',
@@ -20,6 +20,7 @@ const PRECACHE_ASSETS = [
   './assets/js/utils.js',
   './assets/js/seo.js',
   './assets/js/districts.js',
+  './assets/js/status.js',
   './assets/images/web-icon.webp',
   './assets/images/logo.png',
   './assets/images/icon-192.png',

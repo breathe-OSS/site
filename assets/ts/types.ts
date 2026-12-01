@@ -100,12 +100,32 @@ export interface AQIData {
   division?: string;
   location_id?: number;
   sensor_status?: string;
+  status_detail?: SensorStatusDetail | null;
   coordinates?: { lat: number; lon: number };
   readings?: SensorReadings;
   raw?: RawReadings | null;
   raw_available?: boolean;
   averages_24h_raw?: Pollutants;
   us_main_pollutant?: string;
+}
+
+export interface SpikeDetail {
+  kind: 'ceiling' | 'jump';
+  pm2_5: number;
+  pm10: number | null;
+  pm2_5_limit?: number;
+  pm10_limit?: number;
+  jump?: number;
+  jump_limit?: number;
+  detected_at: number;
+  clears_at: number;
+  window_minutes: number;
+}
+
+export interface SensorStatusDetail {
+  state: 'offline' | 'spike';
+  last_seen: number | null;
+  spike: SpikeDetail | null;
 }
 
 export interface WeatherHistoryPoint {

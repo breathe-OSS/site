@@ -31,6 +31,13 @@ import {
   zoneReadings,
 } from './readings.js';
 import { getSensorInfoList } from './api.js';
+import {
+  sensorState,
+  statusWord,
+  statusShortLine,
+  statusBoxHtml,
+  statusIconSvg,
+} from './status.js';
 import { renderForecastCard } from './forecast.js';
 import type { Chart as ChartJS, ChartConfiguration } from 'chart.js';
 
@@ -157,10 +164,11 @@ export function renderPinnedChips(
     const chip = document.createElement('button');
     chip.className = `pinned-chip${isSelected ? ' selected' : ''}`;
     chip.onclick = () => onSelect(zone.id);
+    const dotColor = sensorState(data) ? 'var(--outline)' : colors.hex;
 
     chip.innerHTML = `
       ${isSelected ? CHECKMARK_ICON : ''}
-      <span class="status-dot" style="background: ${colors.hex};"></span>
+      <span class="status-dot" style="background: ${dotColor};"></span>
       ${zone.name}
     `;
 
@@ -356,6 +364,20 @@ export function renderDashboardCard(
     .map((h) => historyAqi(h, std))
     .filter((v): v is number => v !== null);
   const district = zone.district ? `<p class="dash-place">${zone.district} district</p>` : '';
+  const state = sensorState(data);
+  if (state) {
+    card.classList.add('sensor-down');
+    card.innerHTML = `
+        <div class="dash-info">
+            <h3 class="dash-name">${zone.name}</h3>
+            ${district}
+            <p class="dash-meta dash-status">${statusShortLine(data)}</p>
+        </div>
+        ${sparklineSvg(sparkValues, 'currentColor')}
+        <div class="aqi-badge-small status-badge">${statusIconSvg(state)}${statusWord(state)}</div>
+    `;
+    return card;
+  }
   card.innerHTML = `
         <div class="dash-info">
             <h3 class="dash-name">${zone.name}</h3>
@@ -417,8 +439,12 @@ function sourceIndicatorHtml(zone: Zone, data: AQIData): { html: string; muted: 
   if (isEstimate(zone)) {
     return { html: 'Satellite estimate, no sensor here yet', muted: true };
   }
-  if (data.source && data.source.startsWith('openmeteo')) {
-    return { html: 'Sensor offline, showing a satellite estimate', muted: true };
+  const state = sensorState(data);
+  if (state === 'spike') {
+    return { html: 'Held back by spike protection', muted: true };
+  }
+  if (state === 'offline' || (data.source && data.source.startsWith('openmeteo'))) {
+    return { html: 'Sensor offline', muted: true };
   }
   if (isDistrictAverage(zone)) {
     return { html: '<span class="live-dot"></span> Live ground sensors', muted: false };
@@ -510,8 +536,17 @@ export function updateDetailView(zone: Zone, data: AQIData) {
     markStale(mainCard, data.timestamp_unix);
   }
 
+  const state = sensorState(data);
+  if (mainCard) {
+    mainCard.classList.toggle('sensor-down', !!state);
+    if (state) {
+      mainCard.style.setProperty('--aqi-color', 'var(--outline)');
+    }
+  }
   const warningEl = document.getElementById('detail-warning');
-  if (data.warning && warningEl) {
+  if (state && warningEl) {
+    warningEl.innerHTML = statusBoxHtml(data, displayAqi, std === 'us' ? 'US AQI' : 'NAQI');
+  } else if (data.warning && warningEl) {
     warningEl.innerHTML = `
       <div class="detail-warning-box">
           <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="var(--aqi-very-poor)"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
@@ -523,19 +558,29 @@ export function updateDetailView(zone: Zone, data: AQIData) {
   }
 
   if (aqiEl) {
-    animateCount(aqiEl, displayAqi);
-    aqiEl.style.color = colors.hex;
+    if (state) {
+      animateCount(aqiEl, 0, () => statusWord(state));
+      aqiEl.style.color = '';
+    } else {
+      animateCount(aqiEl, displayAqi);
+      aqiEl.style.color = colors.hex;
+    }
   }
 
   const headerAqiEl = document.getElementById('detail-header-aqi');
   if (headerAqiEl) {
-    animateCount(headerAqiEl, displayAqi);
-    headerAqiEl.style.color = colors.hex;
+    if (state) {
+      animateCount(headerAqiEl, 0, () => statusWord(state));
+      headerAqiEl.style.color = '';
+    } else {
+      animateCount(headerAqiEl, displayAqi);
+      headerAqiEl.style.color = colors.hex;
+    }
   }
 
   if (chipEl) {
-    chipEl.style.backgroundColor = colors.hex;
-    chipEl.style.color = aqiTextColor(displayAqi, std);
+    chipEl.style.backgroundColor = state ? '' : colors.hex;
+    chipEl.style.color = state ? '' : aqiTextColor(displayAqi, std);
     const label = std === 'us' ? 'US AQI' : 'NAQI';
     chipEl.innerText = rawApplies(data) ? `Raw ${label}` : label;
     chipEl.setAttribute('role', 'button');
@@ -548,17 +593,23 @@ export function updateDetailView(zone: Zone, data: AQIData) {
 
   if (trendEl) {
     updateTrendBadge(trendEl, displayAqi, data.timestamp_unix, data.history);
+    trendEl.classList.toggle('hidden', !!state);
   }
 
   if (updatedEl) {
-    const diff = Math.round(minutesSince(data.timestamp_unix));
-    updatedEl.innerText = `${diff}m ago`;
-    updatedEl.classList.toggle('stale-label', diff > STALE_AFTER_MINUTES);
+    if (state) {
+      updatedEl.innerText = statusShortLine(data);
+      updatedEl.classList.remove('stale-label');
+    } else {
+      const diff = Math.round(minutesSince(data.timestamp_unix));
+      updatedEl.innerText = `${diff}m ago`;
+      updatedEl.classList.toggle('stale-label', diff > STALE_AFTER_MINUTES);
+    }
   }
 
   if (aqiBarLabel) {
-    aqiBarLabel.innerText = category;
-    aqiBarLabel.style.color = colors.hex;
+    aqiBarLabel.innerText = state ? 'No live reading' : category;
+    aqiBarLabel.style.color = state ? 'var(--on-surface-variant)' : colors.hex;
   }
 
   if (aqiBar) {
@@ -567,12 +618,14 @@ export function updateDetailView(zone: Zone, data: AQIData) {
 
   if (aqiBarIndicator) {
     aqiBarIndicator.style.left = `${barPosition}%`;
+    aqiBarIndicator.classList.toggle('hidden', !!state);
   }
 
   const adviceContainer = document.getElementById('health-advice-container');
   if (adviceContainer) {
-    adviceContainer.innerHTML = renderHealthAdviceCard(displayAqi, std);
+    adviceContainer.innerHTML = state ? '' : renderHealthAdviceCard(displayAqi, std);
   }
+  document.getElementById('aqi-bar-container')?.classList.toggle('hidden', !!state);
 
   renderForecastCard('detail-forecast', zone);
 

@@ -1,4 +1,5 @@
 import { fetchHistoricalData } from './api.js';
+import { sensorState, statusWord, statusShortLine, statusBoxHtml } from './status.js';
 import { renderForecastCard } from './forecast.js';
 import { STORAGE_KEY_PINS } from './config.js';
 import { Zone, AQIData, AQIHistory } from './types.js';
@@ -115,8 +116,10 @@ function headerHtml(zone: Zone, data: AQIData, pinned: boolean): string {
   let source = '<span class="live-dot"></span>Live ground sensor';
   if (isEstimate(zone)) {
     source = 'Satellite estimate, no sensor here yet';
-  } else if (data.source && data.source.startsWith('openmeteo')) {
-    source = 'Sensor offline, showing a satellite estimate';
+  } else if (sensorState(data) === 'spike') {
+    source = 'Held back by spike protection';
+  } else if (sensorState(data) === 'offline' || (data.source && data.source.startsWith('openmeteo'))) {
+    source = 'Sensor offline';
   } else if (rawApplies(data)) {
     source += ' · raw readings';
   }
@@ -149,6 +152,23 @@ function heroHtml(data: AQIData): string {
   const color = getAQIColor(aqi, std).hex;
   const pm25 = zoneConcentrations(data)['pm2_5'];
   const chipLabel = `${rawApplies(data) ? 'Raw ' : ''}${std === 'us' ? 'US AQI' : 'NAQI'}`;
+  const state = sensorState(data);
+  if (state) {
+    return `
+      <div class="panel-hero sensor-down">
+        <div class="panel-hero-top">
+          <div>
+            <div class="panel-category">No live reading</div>
+            <div class="panel-updated">${statusShortLine(data)}</div>
+          </div>
+          <div class="panel-aqi-block">
+            <div class="panel-aqi">${statusWord(state)}</div>
+          </div>
+        </div>
+      </div>
+      ${statusBoxHtml(data, aqi, std === 'us' ? 'US AQI' : 'NAQI')}
+    `;
+  }
   return `
     <div class="panel-hero" style="--aqi-color: ${color};">
       <div class="panel-hero-top">
@@ -235,9 +255,9 @@ function gridCardHtml(): string {
 
 function sourceHtml(zone: Zone, data: AQIData, isLive: boolean): string {
   if (isLive) {
-    const offline = !!data.source && data.source.startsWith('openmeteo');
+    const offline = !!sensorState(data) || (!!data.source && data.source.startsWith('openmeteo'));
     const body = offline
-      ? `This BreatheOSS AirGradient sensor isn't reporting right now, so these numbers are a CAMS estimate for its location, served through Open-Meteo.`
+      ? `This BreatheOSS AirGradient sensor has no live reading right now, so the numbers below are a CAMS estimate for its location, served through Open-Meteo. Its history is still its own.`
       : `PM<sub>2.5</sub> and PM<sub>10</sub> come from this BreatheOSS AirGradient sensor${zone.district ? ` in the ${zone.district} district` : ''}. Gases come from CAMS through Open-Meteo.${rawApplies(data) ? " You are seeing its raw readings, before AirGradient's correction." : ''}`;
     return `
       <div class="panel-card panel-source-card">
@@ -301,7 +321,7 @@ function renderPanel() {
   `;
 
   const aqiEl = document.getElementById('panel-aqi');
-  if (aqiEl) {
+  if (aqiEl && !sensorState(data)) {
     animateCount(aqiEl, displayAqi(data));
   }
   const trendEl = document.getElementById('panel-trend');

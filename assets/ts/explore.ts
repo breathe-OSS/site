@@ -1,3 +1,4 @@
+import { sensorState, statusShortLine } from './status.js';
 import { AQIData, Zone } from './types.js';
 import {
   aqiTextColor,
@@ -326,8 +327,9 @@ function paintChips() {
         const label = row.querySelector('.place-kind, .district-sub');
         if (label) {
           const prefix = group.places.length === 1 ? `${place.name} · ` : '';
+          const downLine = data && sensorState(data) ? statusShortLine(data) : 'Offline';
           label.innerHTML = offline
-            ? `<span class="status-indicator offline"></span> ${prefix}Offline, showing a satellite estimate`
+            ? `<span class="status-indicator offline"></span> ${prefix}${downLine}`
             : `<span class="status-indicator"></span> ${prefix}${group.places.length === 1 ? '1 sensor' : 'Live sensor'}`;
         }
       }

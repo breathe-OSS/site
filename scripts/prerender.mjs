@@ -387,7 +387,7 @@ const MAP_INTRO =
   const heading = meta.title.replace(/\s*\|\s*BreatheOSS$/, '');
   const edit =
     view === 'settings'
-      ? undefined
+      ? (html) => injectHero(html, heading, meta.description)
       : view === 'map'
         ? (html) => injectHero(html, heading, MAP_INTRO)
         : (html) => injectHero(html, heading, meta.description, index);
@@ -396,7 +396,6 @@ const MAP_INTRO =
     page(template, {
       route: `/${view}`,
       ...meta,
-      noindex: view === 'settings',
       activeView: view,
       index,
       edit,
@@ -465,7 +464,14 @@ places.forEach((place) => {
 redirects.push('/map/* /map 200');
 write('_redirects', `${redirects.join('\n')}\n`);
 
-const urls = ['/', '/map', '/explore', ...pages.map((p) => zoneUrl(p.id)), '/privacy/'];
+const urls = [
+  '/',
+  '/map',
+  '/explore',
+  '/settings',
+  ...pages.map((p) => zoneUrl(p.id)),
+  '/privacy/',
+];
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

@@ -1,6 +1,6 @@
 # Breathe
 
-> Breathe (breatheoss.app) is the web app of breatheOSS, a free and open-source air quality network for Jammu & Kashmir and Ladakh, India. It shows real-time AQI from breatheOSS's own AirGradient ground sensors, with CAMS satellite data via Open-Meteo where there is no sensor, in both US EPA AQI and Indian NAQI (CPCB).
+> Breathe (breatheoss.app) is the web app of BreatheOSS, a free and open-source air quality network for Jammu & Kashmir and Ladakh, India. It shows real-time AQI from BreatheOSS's own AirGradient ground sensors, with CAMS satellite data via Open-Meteo where there is no sensor, in both US EPA AQI and Indian NAQI (CPCB).
 
 The full project description, methodology, coverage and team are at https://about.breatheoss.app/llms.txt. Read that for anything beyond this page.
 

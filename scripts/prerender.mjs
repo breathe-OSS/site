@@ -93,7 +93,7 @@ function placeLd(place, url, members) {
     }
   }
   const crumbs = [
-    { name: 'Breathe', item: `${SITE_URL}/` },
+    { name: 'BreatheOSS', item: `${SITE_URL}/` },
     { name: 'Explore', item: `${SITE_URL}/explore` },
     { name: placeHeading(place), item: url },
   ];
@@ -343,8 +343,8 @@ write(
   '404.html',
   page(template, {
     route: null,
-    title: 'Page not found | Breathe',
-    description: 'This page does not exist on Breathe.',
+    title: 'Page not found | BreatheOSS',
+    description: 'This page does not exist on BreatheOSS.',
     noindex: true,
     ld: '',
     activeView: 'dashboard',
@@ -353,7 +353,7 @@ write(
 );
 
 const MAP_INTRO =
-  'The live AQI map of Jammu & Kashmir and Ladakh shows every breatheOSS ground ' +
+  'The live AQI map of Jammu & Kashmir and Ladakh shows every BreatheOSS ground ' +
   'sensor and satellite estimate in the region, each marker coloured by its ' +
   'current air quality. AirGradient ground sensors report in real time across ' +
   'Srinagar, Jammu, Leh, Kargil, Udhampur, Kathua, Poonch, Rajouri, Reasi, Samba, ' +
@@ -365,7 +365,7 @@ const MAP_INTRO =
 
 ['map', 'explore', 'settings'].forEach((view) => {
   const meta = viewMeta(view);
-  const heading = meta.title.replace(/\s*\|\s*Breathe$/, '');
+  const heading = meta.title.replace(/\s*\|\s*BreatheOSS$/, '');
   const edit =
     view === 'settings'
       ? undefined

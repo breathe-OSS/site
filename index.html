@@ -15,11 +15,20 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "WebSite",
+            "@id": "https://breatheoss.app/#website",
+            "name": "BreatheOSS",
+            "alternateName": ["Breathe", "breatheoss.app"],
+            "url": "https://breatheoss.app/",
+            "publisher": { "@id": "https://breatheoss.app/#org" }
+          },
+          {
             "@type": "WebApplication",
             "@id": "https://breatheoss.app/#app",
-            "name": "Breathe",
+            "name": "BreatheOSS",
+            "alternateName": "Breathe",
             "url": "https://breatheoss.app/",
-            "description": "Real-time air quality monitoring for Jammu & Kashmir and Ladakh. Readings come from breatheOSS's own AirGradient ground sensors, with CAMS satellite data via Open-Meteo where there is no sensor. Shows both US EPA AQI and Indian NAQI, a live map, 24-hour trends and weather-tagged history.",
+            "description": "Real-time air quality monitoring for Jammu & Kashmir and Ladakh. Readings come from BreatheOSS's own AirGradient ground sensors, with CAMS satellite data via Open-Meteo where there is no sensor. Shows both US EPA AQI and Indian NAQI, a live map, 24-hour trends and weather-tagged history.",
             "applicationCategory": "WeatherApplication",
             "operatingSystem": "Any (web browser)",
             "isAccessibleForFree": true,
@@ -35,15 +44,24 @@
           {
             "@type": "Organization",
             "@id": "https://breatheoss.app/#org",
-            "name": "breatheOSS",
-            "url": "https://breatheoss.app",
+            "name": "BreatheOSS",
+            "alternateName": "Breathe",
+            "url": "https://breatheoss.app/",
+            "logo": "https://breatheoss.app/assets/images/apple-touch-icon.png",
+            "description": "BreatheOSS is a free, open-source and open-data network of AirGradient ground sensors measuring air quality across Jammu & Kashmir and Ladakh, India.",
+            "areaServed": [
+              { "@type": "AdministrativeArea", "name": "Jammu and Kashmir" },
+              { "@type": "AdministrativeArea", "name": "Ladakh" }
+            ],
             "sameAs": [
               "https://about.breatheoss.app",
               "https://blogs.breatheoss.app",
               "https://docs.breatheoss.app",
               "https://github.com/breathe-OSS",
               "https://discord.breatheoss.app",
-              "https://www.instagram.com/breatheoss/"
+              "https://www.instagram.com/breatheoss/",
+              "https://play.google.com/store/apps/details?id=com.sidharthify.breathe",
+              "https://apps.apple.com/us/app/breathe-aqi-for-jk-ladakh/id6761560112"
             ]
           }
         ]

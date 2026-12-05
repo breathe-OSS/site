@@ -71,7 +71,19 @@ function jsonLd(graph) {
   return `<script type="application/ld+json">\n${body.replace(/</g, '\\u003c')}\n    </script>`;
 }
 
-function placeLd(place, url, members) {
+function templateOrg(html) {
+  const match = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
+  if (!match) {
+    throw new Error('index.html has no JSON-LD');
+  }
+  const org = JSON.parse(match[1])['@graph'].find((node) => node['@type'] === 'Organization');
+  if (!org) {
+    throw new Error('index.html JSON-LD has no Organization');
+  }
+  return org;
+}
+
+function placeLd(place, url, members, org) {
   const state = DIVISION_STATE[place.division];
   const area = [];
   if (place.district) {
@@ -106,8 +118,9 @@ function placeLd(place, url, members) {
       description: placeDescription(place, members),
       about: { '@id': `${url}#place` },
       breadcrumb: { '@id': `${url}#breadcrumb` },
-      publisher: { '@type': 'Organization', name: 'breatheOSS', url: SITE_URL },
+      publisher: { '@id': org['@id'] },
     },
+    org,
     placeNode,
     {
       '@type': 'BreadcrumbList',
@@ -310,6 +323,7 @@ const pages = [...districts, ...places];
 const known = new Set(pages.map((p) => p.id));
 const template = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const index = staticIndex(pages);
+const org = templateOrg(template);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 COPY.forEach((entry) => {
@@ -396,7 +410,7 @@ pages.forEach((place) => {
       route,
       title: placeTitle(place),
       description,
-      ld: placeLd(place, url, members),
+      ld: placeLd(place, url, members, org),
       activeView: 'details',
       index,
       edit: detailEdit(place, members),

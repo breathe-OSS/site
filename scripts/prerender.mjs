@@ -203,6 +203,11 @@ function page(template, opts) {
   );
   html = swap(
     html,
+    /<meta name="twitter:title" content="[^"]*" \/>/,
+    `<meta name="twitter:title" content="${esc(opts.title)}" />`
+  );
+  html = swap(
+    html,
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:description" content="${esc(opts.description)}" />`
   );

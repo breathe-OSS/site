@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -45,6 +46,21 @@ async function getZones(query) {
     throw new Error(`${API_URL}/zones${query} returned no zones`);
   }
   return data.zones;
+}
+
+function lastCommitDate(paths = []) {
+  try {
+    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }).trim();
+    if (date) {
+      return date;
+    }
+  } catch (e) {
+    console.warn('git log failed, using today for lastmod', e.message);
+  }
+  return new Date().toISOString().slice(0, 10);
 }
 
 function esc(text) {
@@ -464,18 +480,15 @@ places.forEach((place) => {
 redirects.push('/map/* /map 200');
 write('_redirects', `${redirects.join('\n')}\n`);
 
-const urls = [
-  '/',
-  '/map',
-  '/explore',
-  '/settings',
-  ...pages.map((p) => zoneUrl(p.id)),
-  '/privacy/',
-];
+const siteDate = lastCommitDate();
+const urls = ['/', '/map', '/explore', '/settings', ...pages.map((p) => zoneUrl(p.id))].map(
+  (loc) => ({ loc, lastmod: siteDate })
+);
+urls.push({ loc: '/privacy/', lastmod: lastCommitDate(['privacy']) });
 write(
   'sitemap.xml',
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${esc(SITE_URL + u)}</loc></url>`)
+    .map((u) => `  <url><loc>${esc(SITE_URL + u.loc)}</loc><lastmod>${u.lastmod}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`
 );
 

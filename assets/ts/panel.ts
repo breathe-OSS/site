@@ -592,7 +592,7 @@ async function sharePanelZone() {
     return;
   }
   const url = `https://breatheoss.app/zone/${encodeURIComponent(panelZone.id)}`;
-  const title = `${panelZone.name} air quality | Breathe`;
+  const title = `${panelZone.name} air quality | BreatheOSS`;
   const nav = navigator as Navigator & {
     share?: (data: { title: string; url: string }) => Promise<void>;
   };

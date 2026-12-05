@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       history.replaceState(history.state, '', path);
     }
     document.title = getPanelZoneId()
-      ? `${allZones.find((z) => z.id === getPanelZoneId())?.name ?? 'Zone'} on the map | Breathe`
+      ? `${allZones.find((z) => z.id === getPanelZoneId())?.name ?? 'Zone'} on the map | BreatheOSS`
       : routeMeta('map').title;
   });
 

@@ -463,6 +463,11 @@ export function renderPlaceAbout(zone: Zone, members: Zone[]) {
   const introEl = document.getElementById('detail-intro');
   if (introEl) introEl.textContent = placeIntro(zone, members);
 
+  const readingEl = document.getElementById('detail-reading');
+  if (readingEl && readingEl.dataset.zone !== zone.id) {
+    readingEl.remove();
+  }
+
   const areasEl = document.getElementById('detail-areas');
   const areasTitle = document.getElementById('detail-areas-title');
   const areasList = document.getElementById('detail-areas-list');

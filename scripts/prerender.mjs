@@ -453,6 +453,14 @@ pages.forEach((place) => {
   }
 });
 
+const zoneRoutes = { places: {}, legacy: {}, raw: [] };
+pages.forEach((place) => {
+  zoneRoutes.places[place.id] = {
+    label: place.kind === 'district' ? place.district : place.name,
+    kind: place.kind || 'sensor',
+  };
+});
+
 const redirects = [];
 legacy.forEach((zone) => {
   if (known.has(zone.id)) {
@@ -463,6 +471,7 @@ legacy.forEach((zone) => {
     return;
   }
   const to = zoneUrl(members[0].id);
+  zoneRoutes.legacy[zone.id] = members[0].id;
   redirects.push(`${zoneUrl(zone.id)} ${to} 301`);
   redirects.push(`${zoneUrl(zone.id)}/history ${to}/history 301`);
   redirects.push(
@@ -474,11 +483,14 @@ places.forEach((place) => {
     return;
   }
   const route = zoneUrl(place.id);
+  zoneRoutes.raw.push(place.id);
   redirects.push(`${route}-raw ${route} 200`);
   redirects.push(`${route}-raw/history ${route}/history 200`);
 });
 redirects.push('/map/* /map 200');
 write('_redirects', `${redirects.join('\n')}\n`);
+write('zone-routes.json', `${JSON.stringify(zoneRoutes)}\n`);
+write('_routes.json', `${JSON.stringify({ version: 1, include: ['/zone/*'], exclude: [] })}\n`);
 
 const siteDate = lastCommitDate();
 const urls = ['/', '/map', '/explore', '/settings', ...pages.map((p) => zoneUrl(p.id))].map(

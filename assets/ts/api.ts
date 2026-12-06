@@ -3,13 +3,14 @@ import { buildDistrictAverages } from './districts.js';
 import { Zone, AQIData, WeatherHistory, SensorInfo, Forecast, ForecastTrackRecord } from './types.js';
 
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+const AQI_CACHE_DURATION = 2 * 60 * 1000; // 2 minutes
 
 interface CacheEntry<T> {
   data: T;
   timestamp: number;
 }
 
-function getCachedData<T>(key: string): T | null {
+function getCachedData<T>(key: string, maxAge: number = CACHE_DURATION): T | null {
   try {
     const cached = sessionStorage.getItem(key);
     if (!cached) return null;
@@ -17,7 +18,7 @@ function getCachedData<T>(key: string): T | null {
     const entry: CacheEntry<T> = JSON.parse(cached);
     const now = Date.now();
 
-    if (now - entry.timestamp > CACHE_DURATION) {
+    if (now - entry.timestamp > maxAge) {
       sessionStorage.removeItem(key);
       return null;
     }
@@ -81,7 +82,7 @@ export async function fetchDistrictAverages(places: Zone[]): Promise<Zone[]> {
 
 export async function getZoneAQI(zoneId: string): Promise<AQIData | null> {
   const cacheKey = `breathe_place_aqi_${zoneId}`;
-  const cached = getCachedData<AQIData>(cacheKey);
+  const cached = getCachedData<AQIData>(cacheKey, AQI_CACHE_DURATION);
 
   if (cached) {
     return cached;
@@ -106,7 +107,7 @@ export async function getZonesAQI(zoneIds: string[]): Promise<{ [id: string]: AQ
   const missing: string[] = [];
 
   zoneIds.forEach((id) => {
-    const cached = getCachedData<AQIData>(`breathe_place_aqi_${id}`);
+    const cached = getCachedData<AQIData>(`breathe_place_aqi_${id}`, AQI_CACHE_DURATION);
     if (cached) {
       result[id] = cached;
     } else {

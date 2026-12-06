@@ -56,7 +56,7 @@ test('zones fall back to an empty list on network failure', async () => {
   }
 });
 
-test('zone AQI cache expires after five minutes', async (t) => {
+test('zone AQI cache expires after two minutes', async (t) => {
   routes['/aqi/zone/kanipora'] = () => json({ zone_id: 'kanipora', us_aqi: 80 });
   const realNow = Date.now;
   let now = realNow();
@@ -66,7 +66,7 @@ test('zone AQI cache expires after five minutes', async (t) => {
   });
 
   await getZoneAQI('kanipora');
-  now += 4 * 60 * 1000;
+  now += 1 * 60 * 1000;
   await getZoneAQI('kanipora');
   assert.equal(calls.length, 1);
 

@@ -50,6 +50,31 @@ test('readingFor writes the live sentence and hero fields', () => {
   assert.match(reading.sentence, /Updated .+ IST\.$/);
 });
 
+test('readingFor adds the 24 hour range from history', () => {
+  const history = [40, 95, 180, 120, 60, 75, 300].map((us_aqi, i) => ({
+    ts: i === 6 ? TS - 30 * 3600 : TS - i * 3600,
+    us_aqi,
+  }));
+  const reading = readingFor(
+    sample({ history, averages_24h: { us_aqi: 101 } }),
+    routes.places.kanipora,
+    TS
+  );
+  assert.match(
+    reading.sentence,
+    /Over the last 24 hours it ranged from 40 to 180, averaging 101\. Updated/
+  );
+});
+
+test('readingFor skips the range when history is too short', () => {
+  const reading = readingFor(
+    sample({ history: [{ ts: TS, us_aqi: 90 }] }),
+    routes.places.kanipora,
+    TS
+  );
+  assert.doesNotMatch(reading.sentence, /24 hours/);
+});
+
 test('readingFor leaves out PM10 when the sensor reports none', () => {
   const reading = readingFor(
     sample({ concentrations_us_units: { pm2_5: 1.8, pm10: 0 } }),

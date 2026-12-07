@@ -48,6 +48,64 @@ async function getZones(query) {
   return data.zones;
 }
 
+async function getSensorInfo() {
+  try {
+    const res = await fetch(`${API_URL}/sensor-info`);
+    if (!res.ok) {
+      throw new Error(`${API_URL}/sensor-info returned ${res.status}`);
+    }
+    const data = await res.json();
+    return Array.isArray(data.sensors) ? data.sensors : [];
+  } catch (e) {
+    console.warn('sensor-info failed, zone pages skip sensor details', e.message);
+    return [];
+  }
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+function installMonth(text) {
+  const month = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i.exec(text || '');
+  const year = /\b(20\d\d)\b/.exec(text || '');
+  if (!month || !year) {
+    return null;
+  }
+  const index = MONTHS.findIndex((m) => m.toLowerCase().startsWith(month[1].toLowerCase()));
+  return `${MONTHS[index]} ${year[1]}`;
+}
+
+function sensorLine(place, sensors) {
+  if (place.kind !== 'sensor') {
+    return '';
+  }
+  const info = sensors.find((s) => s.name === place.name);
+  if (!info) {
+    return '';
+  }
+  const model = typeof info.model === 'string' ? info.model.replace(/^0-/, 'O-') : '';
+  const what = model
+    ? `an ${info.provider || 'AirGradient'} Open Air ${model}`
+    : `an ${info.provider || 'AirGradient'} monitor`;
+  const kit = info.is_kit ? ', built from a DIY kit' : '';
+  const since = installMonth(info.installation_date);
+  return since
+    ? ` The unit is ${what}${kit}, reporting since ${since}.`
+    : ` The unit is ${what}${kit}.`;
+}
+
 function lastCommitDate(paths = []) {
   try {
     const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...paths], {
@@ -270,10 +328,10 @@ function injectHero(html, heading, intro, bodyHtml = '') {
   return html;
 }
 
-function detailEdit(place, members) {
+function detailEdit(place, members, sensors) {
   return (html) => {
     const heading = placeHeading(place);
-    const intro = placeIntro(place, members);
+    const intro = placeIntro(place, members) + sensorLine(place, sensors);
     const items = members
       .map(
         (m) =>
@@ -338,6 +396,7 @@ function write(file, content) {
 }
 
 const places = await getZones('?layout=sensors');
+const sensors = await getSensorInfo();
 const legacy = await getZones('');
 const districts = buildDistrictAverages(legacy, places);
 const pages = [...districts, ...places];
@@ -433,7 +492,7 @@ pages.forEach((place) => {
       ld: placeLd(place, url, members, org),
       activeView: 'details',
       index,
-      edit: detailEdit(place, members),
+      edit: detailEdit(place, members, sensors),
     })
   );
   if (place.kind !== 'estimate' && place.provider !== 'openmeteo') {

@@ -328,7 +328,35 @@ function injectHero(html, heading, intro, bodyHtml = '') {
   return html;
 }
 
-function detailEdit(place, members, sensors) {
+function distanceKm(a, b) {
+  const rad = Math.PI / 180;
+  const x = (b.lon - a.lon) * rad * Math.cos(((a.lat + b.lat) / 2) * rad);
+  const y = (b.lat - a.lat) * rad;
+  return 6371 * Math.hypot(x, y);
+}
+
+function nearbyHtml(place, places) {
+  if (place.kind === 'district') {
+    return '';
+  }
+  const near = places
+    .filter((p) => p.id !== place.id)
+    .map((p) => ({ p, km: distanceKm(place, p) }))
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 4);
+  if (near.length === 0) {
+    return '';
+  }
+  const items = near
+    .map(({ p, km }) => {
+      const label = `${p.name} AQI, ${Math.max(1, Math.round(km))} km away`;
+      return `<li><a class="place-link" href="${zoneUrl(p.id)}" data-place-id="${esc(p.id)}">${esc(label)}</a></li>`;
+    })
+    .join('');
+  return `<div class="place-areas"><h2 class="section-title">Air quality near ${esc(place.name)}</h2><ul class="place-areas-list">${items}</ul></div>`;
+}
+
+function detailEdit(place, members, sensors, places) {
   return (html) => {
     const heading = placeHeading(place);
     const intro = placeIntro(place, members) + sensorLine(place, sensors);
@@ -343,7 +371,7 @@ function detailEdit(place, members, sensors) {
         ? `<div class="place-areas"><h2 class="section-title">${esc(areasHeading(place))}</h2><ul class="place-areas-list">${items}</ul></div>`
         : '';
 
-    html = injectHero(html, heading, intro, areasHtml);
+    html = injectHero(html, heading, intro, areasHtml + nearbyHtml(place, places));
     html = swap(
       html,
       /<h2 class="view-title" id="detail-title-header">[^<]*<\/h2>/,
@@ -492,7 +520,7 @@ pages.forEach((place) => {
       ld: placeLd(place, url, members, org),
       activeView: 'details',
       index,
-      edit: detailEdit(place, members, sensors),
+      edit: detailEdit(place, members, sensors, places),
     })
   );
   if (place.kind !== 'estimate' && place.provider !== 'openmeteo') {
